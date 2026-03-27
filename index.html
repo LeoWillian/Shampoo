@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Шампуни — Чистота &amp; Блеск</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-deep: #5b9bd5;
+      --blue-mid:  #89c4f4;
+      --text-dark: #1a3a5c;
+      --text-mid:  #2e6a9e;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(160deg, #daeeff 0%, #eaf6ff 40%, #f5fbff 70%, #cce8f9 100%);
+      color: var(--text-dark);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .bubbles-bg {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 0; overflow: hidden;
+    }
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%,
+        rgba(255,255,255,0.9),
+        rgba(137,196,244,0.25) 60%,
+        rgba(91,155,213,0.08));
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow: inset 0 0 20px rgba(255,255,255,0.6),
+                  0 4px 20px rgba(91,155,213,0.12);
+      will-change: transform;
+    }
+    .wrapper {
+      position: relative; z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    header {
+      text-align: center;
+      padding: 80px 24px 50px;
+      position: relative;
+    }
+    .hero-blob {
+      position: absolute; top: -60px; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(ellipse, rgba(137,196,244,0.22) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--blue-deep);
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(137,196,244,0.5);
+      padding: 6px 18px; border-radius: 99px;
+      margin-bottom: 22px;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5.5vw, 4rem);
+      line-height: 1.15; color: var(--text-dark);
+      margin-bottom: 18px;
+    }
+    .hero-title em { font-style: italic; color: var(--blue-deep); }
+    .hero-cta {
+      display: inline-block; padding: 14px 38px;
+      background: linear-gradient(135deg, var(--blue-mid), var(--blue-deep));
+      color: #fff; border-radius: 99px;
+      font-size: 1rem; font-weight: 600; text-decoration: none;
+      box-shadow: 0 8px 28px rgba(91,155,213,0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .hero-cta:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(91,155,213,0.5); }
+    .info-block {
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(255,255,255,0.85);
+      border-radius: 28px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 8px 32px rgba(91,155,213,0.1);
+      padding: 40px 48px;
+      margin: 0 0 80px;
+      line-height: 1.8;
+      font-size: 1rem;
+      color: var(--text-mid);
+    }
+    .info-block p { margin-bottom: 16px; }
+    .info-block p:last-child { margin-bottom: 0; }
+    .info-block ul { list-style: none; padding: 0; margin: 12px 0 16px; }
+    .info-block ul li {
+      padding: 8px 0 8px 28px;
+      position: relative;
+      border-bottom: 1px solid rgba(137,196,244,0.2);
+    }
+    .info-block ul li:last-child { border-bottom: none; }
+    .info-block ul li::before {
+      content: '✦';
+      position: absolute; left: 0;
+      color: var(--blue-deep);
+      font-size: 0.75rem; top: 10px;
+    }
+    .good { color: #2a7a4b; font-weight: 600; }
+    .bad  { color: #c0392b; font-weight: 600; }
+    .section-label { text-align: center; margin-bottom: 50px; }
+    .section-label h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      color: var(--text-dark); margin-bottom: 8px;
+    }
+    .section-label p { font-size: 1rem; color: var(--text-mid); font-weight: 300; }
+    .products { padding: 0 0 100px; }
+    .row-2 {
+      display: grid; grid-template-columns: repeat(2,1fr);
+      gap: 28px; max-width: 780px;
+      margin: 0 auto 28px;
+    }
+    .row-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
+    .card {
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(255,255,255,0.88);
+      border-radius: 24px; overflow: hidden;
+      box-shadow: 0 8px 32px rgba(91,155,213,0.12),
+                  inset 0 1px 0 rgba(255,255,255,0.8);
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 48px rgba(91,155,213,0.22);
+    }
+    .card-img {
+      width: 100%; aspect-ratio: 3/4;
+      object-fit: contain;
+      display: block;
+      background: linear-gradient(135deg,#eaf6ff,#f5fbff);
+      padding: 18px;
+    }
+    .card-body { padding: 16px 22px 22px; }
+    .card-badge {
+      display: inline-block;
+      font-size: 0.7rem; letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, rgba(137,196,244,0.3), rgba(91,155,213,0.15));
+      color: var(--blue-deep);
+      padding: 3px 12px; border-radius: 99px;
+      margin-bottom: 8px;
+      border: 1px solid rgba(137,196,244,0.4);
+    }
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+    .card-desc { font-size: 0.88rem; color: var(--text-mid); line-height: 1.6; font-weight: 300; }
+    footer {
+      text-align: center; padding: 36px 24px;
+      font-size: 0.85rem;
+      color: rgba(46,106,158,0.6);
+      border-top: 1px solid rgba(137,196,244,0.25);
+    }
+    @media (max-width:700px) {
+      .row-2,.row-3 { grid-template-columns:1fr 1fr; }
+      .info-block { padding:28px 24px; }
+    }
+    @media (max-width:480px) {
+      .row-2 { grid-template-columns:1fr; }
+      .row-3 { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bubbles-bg" id="bubblesContainer"></div>
+
+<header>
+  <div class="hero-blob"></div>
+  <div class="wrapper">
+    <div class="hero-tag">✦ Натуральный уход ✦</div>
+    <h1 class="hero-title">Как выбрать<br><em>правильный шампунь?</em></h1>
+    <a href="#products" class="hero-cta">Смотреть примеры</a>
+  </div>
+</header>
+
+<section>
+  <div class="wrapper">
+    <div class="info-block">
+      <p>
+        Шампунь — косметическое средство, в первую очередь для очищения волос. Использовать его просто.
+        Однако, для того чтобы им пользоваться, надо его правильно выбрать, но как это сделать?
+        Для этого стоит помнить:
+      </p>
+      <ul>
+        <li>
+          В <span class="good">качественном и безопасном</span> шампуне содержатся стеариновая кислота,
+          глицерин, различные масла, алкил-соединения. Чтобы понять, что они есть в составе, достаточно
+          найти в списке слова <span class="good">Glycerin, Extracta, Oil, Alkyl-</span>
+        </li>
+        <li>
+          Такие вещества как <span class="bad">Sodium laureth/lauryl sulfate</span> (сульфаты)
+          и <span class="bad">Formaldehyde</span> (формальдегиды) — опасны в составе шампуня
+        </li>
+        <li>
+          Выбирайте шампунь по <strong>группе</strong> (для окрашенных, сухих волос и прочие)
+          и <strong>типу кожи головы</strong> (жирная, сухая, чувствительная)
+        </li>
+      </ul>
+      <p>
+        Также стоит доверять проверенным производителям и не покупать шампуни без отзывов
+        или с отрицательным рейтингом. Вот примеры безопасных шампуней:
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="products" id="products">
+  <div class="wrapper">
+    <div class="section-label">
+      <h2>Примеры безопасных шампуней</h2>
+      <p>Подберите шампунь под свой тип волос</p>
+    </div>
+
+    <div class="row-2">
+      <div class="card">
+        <img class="card-img" src="img/1.jpg" alt="Weleda">
+		<div class="card-body">
+          <div class="card-badge">Окрашенные волосы</div>
+          <div class="card-name">Weleda Pflege-Shampoo</div>
+          <div class="card-desc">Мягкое очищение с экстрактом проса. Бережно ухаживает за окрашенными волосами, сохраняя цвет и естественный блеск.</div>
+        </div>
+      </div>
+      <div class="card">
+        <img class="card-img" src="img/2.jpg" alt="Ursa Major">
+		<div class="card-body">
+          <div class="card-badge">Здоровые волосы</div>
+          <div class="card-name">Ursa Major Go Easy</div>
+          <div class="card-desc">Профессиональная формула с биотином и витамином B6. Идеален для поддержания здоровья и силы нормальных волос.</div>
+        </div>
+      </div>
+    </div>
+    <div class="row-3">
+      <div class="card">
+        <img class="card-img" src="img/3.jpg" alt="Eucerin">
+		<div class="card-body">
+          <div class="card-badge">От перхоти / Чувствительная кожа</div>
+          <div class="card-name">Eucerin DermoCapillaire pH5</div>
+          <div class="card-desc">Восстанавливает защитный барьер кожи головы. Клинически протестирован при шелушении, перхоти и чувствительной коже.</div>
+        </div>
+      </div>
+      <div class="card">
+        <img class="card-img" src="img/4.jpg" alt="L'Oreal">
+		<div class="card-body">
+          <div class="card-badge">Ломкие волосы</div>
+          <div class="card-name">L'Oréal Inforcer</div>
+          <div class="card-desc">Бессульфатная формула без агрессивных компонентов. Питает и укрепляет ломкие, повреждённые волосы без утяжеления.</div>
+        </div>
+      </div>
+      <div class="card">
+        <img class="card-img" src="img/5.jpg" alt="Redken">
+		<div class="card-body">
+          <div class="card-badge">Окрашенные волосы</div>
+          <div class="card-name">Redken Color Extend Magnetics</div>
+          <div class="card-desc">pH-сбалансированная формула (5.0–5.6) сохраняет яркость цвета и защищает окрашенные волосы от вымывания пигмента.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Шампуни — Чистота &amp; Блеск</p>
+</footer>
+
+<script>
+
+(function() {
+  const container = document.getElementById('bubblesContainer');
+  const SIZES = [36, 55, 72, 100, 140, 190];
+  const COUNT = 18;
+  const REPEL_R = 170;
+  const REPEL_F = 14;
+  const FRICTION = 0.84;
+  const RETURN   = 0.04;
+
+  const mouse = { x: -9999, y: -9999 };
+
+  document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  document.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  document.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+
+  const bubbles = [];
+
+  for (let i = 0; i < COUNT; i++) {
+    const s    = SIZES[Math.floor(Math.random() * SIZES.length)];
+    const xPct = 5 + Math.random() * 90;
+    const speed = 0.4 + Math.random() * 0.6;
+    const onScreen = i < Math.floor(COUNT / 2);
+    const startY = onScreen
+      ? Math.random() * window.innerHeight
+      : window.innerHeight + s + Math.random() * 60;
+
+    const el = document.createElement('div');
+    el.className = 'bubble';
+    el.style.width  = s + 'px';
+    el.style.height = s + 'px';
+    el.style.left = xPct + '%';
+    el.style.top  = startY + 'px';
+    el.style.opacity = '1';
+
+    container.appendChild(el);
+
+    bubbles.push({
+      el,
+      size: s,
+      xPct,
+      y: startY,
+      speed,
+      vx: 0, vy: 0,
+      ox: 0, oy: 0,
+    });
+  }
+
+  let lastTime = null;
+
+  function tick(now) {
+    const dt = lastTime ? Math.min((now - lastTime) / 16.67, 3) : 1;
+    lastTime = now;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    bubbles.forEach(b => {
+      b.y -= b.speed * dt;
+      if (b.y < -b.size - 20) {
+        b.y = vh + b.size + Math.random() * 40;
+        b.xPct = 5 + Math.random() * 90;
+        b.el.style.left = b.xPct + '%';
+        b.ox = 0; b.oy = 0;
+        b.vx = 0; b.vy = 0;
+      }
+
+      const cx = (b.xPct / 100) * vw + b.ox + b.size / 2;
+      const cy = b.y + b.oy + b.size / 2;
+
+      const dx = cx - mouse.x;
+      const dy = cy - mouse.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < REPEL_R && dist > 1) {
+        const force = (1 - dist / REPEL_R) * REPEL_F * dt;
+        b.vx += (dx / dist) * force;
+        b.vy += (dy / dist) * force;
+      }
+
+      b.vx += -b.ox * RETURN * dt;
+      b.vy += -b.oy * RETURN * dt;
+      b.vx *= Math.pow(FRICTION, dt);
+      b.vy *= Math.pow(FRICTION, dt);
+      b.ox += b.vx;
+      b.oy += b.vy;
+
+      b.el.style.top       = (b.y + b.oy) + 'px';
+      b.el.style.transform = `translateX(${b.ox}px)`;
+    });
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+})();
+
+</script>
+
+</body>
+</html>
